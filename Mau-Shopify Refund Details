@@ -1,0 +1,100 @@
+USE [B2CStagingDB]
+GO
+/****** Object:  StoredProcedure [dbo].[sp_refund_detail_upsert]    Script Date: 09/09/2025 06:52:21 a. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+
+
+
+
+ALTER PROCEDURE [dbo].[sp_refund_detail_upsert] 
+	@Web_Order_ID nvarchar(100),
+	@Web_OrderDetail_ID nvarchar(100),
+	@ERP_OrderDetail_ID nvarchar(100) = NULL,
+	--@ERP_InvoiceDetail_ID nvarchar(100) = NULL,
+	@ERP_RefundDetail_ID nvarchar(100) = NULL,
+	@ERP_SKU_Code nvarchar(100) = NULL,
+	@Web_Item_ID nvarchar(100) = NULL,
+	@Web_Source nvarchar(100),
+	@detail_type nvarchar(100) = NULL,
+	@line_number int = NULL,
+	@title nvarchar(1000) = NULL,
+	@quantity float = NULL,
+	@weight float = NULL,
+	@unit_price_gross money = NULL,
+	@unit_price_net money = NULL,
+	@unit_tax_amount money = NULL,
+	@unit_discount_amount money = NULL,
+	@line_total_gross money = NULL,
+	@line_total_net money = NULL,
+	@line_tax_amount money = NULL,
+	@line_discount_amount money = NULL,
+	@tax_percent decimal(5, 2) = NULL,
+	@discount_percent decimal(5, 2) = NULL,
+	@date_created datetime = NULL,
+	@date_modified datetime = NULL,
+	@comments nvarchar(1000) = NULL,
+	@xml_data xml = NULL,
+	@TC_SyncStatus nvarchar(100) = NULL,
+	@TC_ProcessStatus nvarchar(100) = NULL,
+	@TC_ErrorDate datetime = NULL,
+	@TC_FailCount_Increment bit = NULL,
+	@TC_FailCount_Reset bit = NULL,
+	@TC_Message nvarchar(1000) = NULL,
+	@TC_TaskID int = NULL,
+	@TC_SessionKey nvarchar(100) = NULL,
+	@TC_Spare1 nvarchar(1000) = NULL,
+	@TC_Spare2 nvarchar(1000) = NULL,
+	@TC_Spare3 nvarchar(1000) = NULL,
+	@TC_Spare4 nvarchar(1000) = NULL,
+	@TC_Spare5 nvarchar(1000) = NULL,
+	@TC_Spare6 nvarchar(1000) = NULL,
+	@TC_Spare7 nvarchar(1000) = NULL,
+	@TC_Spare8 nvarchar(1000) = NULL,
+	@TC_Spare9 nvarchar(1000) = NULL,
+	@TC_Spare10 nvarchar(1000) = NULL,
+	@Amazon_SubmissionID nvarchar(100) = NULL
+AS 
+	SET NOCOUNT ON 
+	SET XACT_ABORT ON  
+	
+	BEGIN TRANSACTION
+
+	DECLARE @Refund_id int
+	DECLARE @product_id int
+	DECLARE @fail_count int
+
+	SET @Refund_id = (
+		SELECT TOP 1 [Refund_id]
+		FROM [dbo].[tbl_refund]
+		WHERE [Web_Order_ID] = @Web_Order_ID
+			AND [Web_Source] = @Web_Source
+		)
+	
+
+
+	IF EXISTS (
+		SELECT [refund_detail_id]
+		FROM   [dbo].[tbl_refund_detail]
+		WHERE  [Web_OrderDetail_ID] = @Web_OrderDetail_ID
+			AND [Web_Source] = @Web_Source
+				)
+	BEGIN
+
+		UPDATE [dbo].[tbl_refund_detail]
+		SET    [Refund_id] = ISNULL(@Refund_id, refund_id), [ERP_OrderDetail_ID] = ISNULL(@ERP_OrderDetail_ID, ERP_OrderDetail_ID), [ERP_RefundDetail_ID] = ISNULL(@ERP_RefundDetail_ID, ERP_RefundDetail_ID), [product_id] = ISNULL(@product_id, product_id), [ERP_SKU_Code] = ISNULL(@ERP_SKU_Code, ERP_SKU_Code), [Web_Item_ID] = ISNULL(@Web_Item_ID, Web_Item_ID), [detail_type] = ISNULL(@detail_type, detail_type), [line_number] = ISNULL(@line_number, line_number), [title] = ISNULL(@title, title), [quantity] = ISNULL(@quantity, quantity), [weight] = ISNULL(@weight, weight), [unit_price_gross] = ISNULL(@unit_price_gross, unit_price_gross), [unit_price_net] = ISNULL(@unit_price_net, unit_price_net), [unit_tax_amount] = ISNULL(@unit_tax_amount, unit_tax_amount), [unit_discount_amount] = ISNULL(@unit_discount_amount, unit_discount_amount), [line_total_gross] = ISNULL(@line_total_gross, line_total_gross), [line_total_net] = ISNULL(@line_total_net, line_total_net), [line_tax_amount] = ISNULL(@line_tax_amount, line_tax_amount), [line_discount_amount] = ISNULL(@line_discount_amount, line_discount_amount), [tax_percent] = ISNULL(@tax_percent, tax_percent), [discount_percent] = ISNULL(@discount_percent, discount_percent), [date_created] = ISNULL(@date_created, date_created), [date_modified] = ISNULL(@date_modified, date_modified), [comments] = ISNULL(@comments, comments), [xml_data] = ISNULL(@xml_data, xml_data), [TC_ModifiedDate] = GETUTCDATE(), [TC_SyncStatus] = ISNULL(@TC_SyncStatus, TC_SyncStatus), [TC_ProcessStatus] = ISNULL(@TC_ProcessStatus, TC_ProcessStatus), [TC_ErrorDate] = ISNULL(@TC_ErrorDate, TC_ErrorDate), [TC_FailCount] = @fail_count, [TC_Message] = ISNULL(@TC_Message, TC_Message), [TC_SessionKey] = ISNULL(@TC_SessionKey, TC_SessionKey), [TC_Spare1] = ISNULL(@TC_Spare1, TC_Spare1), [TC_Spare2] = ISNULL(@TC_Spare2, TC_Spare2), [TC_Spare3] = ISNULL(@TC_Spare3, TC_Spare3), [TC_Spare4] = ISNULL(@TC_Spare4, TC_Spare4), [TC_Spare5] = ISNULL(@TC_Spare5, TC_Spare5), [TC_Spare6] = ISNULL(@TC_Spare6, TC_Spare6), [TC_Spare7] = ISNULL(@TC_Spare7, TC_Spare7), [TC_Spare8] = ISNULL(@TC_Spare8, TC_Spare8), [TC_Spare9] = ISNULL(@TC_Spare9, TC_Spare9), [TC_Spare10] = ISNULL(@TC_Spare10, TC_Spare10), [Amazon_SubmissionID] = @Amazon_SubmissionID
+		WHERE  [Web_OrderDetail_ID] = @Web_OrderDetail_ID
+			AND [Web_Source] = @Web_Source
+			
+	END
+	ELSE
+	BEGIN
+		INSERT INTO [dbo].[tbl_refund_detail] ([Refund_id], [Web_OrderDetail_ID], [ERP_OrderDetail_ID], [ERP_RefundDetail_ID], [product_id], [ERP_SKU_Code], [Web_Item_ID], [Web_Source], [detail_type], [line_number], [title], [quantity], [weight], [unit_price_gross], [unit_price_net], [unit_tax_amount], [unit_discount_amount], [line_total_gross], [line_total_net], [line_tax_amount], [line_discount_amount], [tax_percent], [discount_percent], [date_created], [date_modified], [comments], [xml_data], [TC_CreatedDate], [TC_ModifiedDate], [TC_SyncStatus], [TC_ProcessStatus], [TC_ErrorDate], [TC_FailCount], [TC_Message],  [TC_SessionKey], [TC_Spare1], [TC_Spare2], [TC_Spare3], [TC_Spare4], [TC_Spare5], [TC_Spare6], [TC_Spare7], [TC_Spare8], [TC_Spare9], [TC_Spare10], [Amazon_SubmissionID])
+		SELECT @Refund_id, @Web_OrderDetail_ID, @ERP_OrderDetail_ID, @ERP_RefundDetail_ID, @product_id, @ERP_SKU_Code, @Web_Item_ID, @Web_Source, @detail_type, @line_number, @title, @quantity, @weight, @unit_price_gross, @unit_price_net, @unit_tax_amount, @unit_discount_amount, @line_total_gross, @line_total_net, @line_tax_amount, @line_discount_amount, @tax_percent, @discount_percent, @date_created, @date_modified, @comments, @xml_data, GETUTCDATE(), GETUTCDATE(), @TC_SyncStatus, @TC_ProcessStatus, @TC_ErrorDate, NULL, @TC_Message,  @TC_SessionKey, @TC_Spare1, @TC_Spare2, @TC_Spare3, @TC_Spare4, @TC_Spare5, @TC_Spare6, @TC_Spare7, @TC_Spare8, @TC_Spare9, @TC_Spare10, @Amazon_SubmissionID
+	END
+	
+	COMMIT
