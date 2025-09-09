@@ -81,14 +81,16 @@ AS
 		SELECT [refund_detail_id]
 		FROM   [dbo].[tbl_refund_detail]
 		WHERE  [Web_OrderDetail_ID] = @Web_OrderDetail_ID
-			AND [Web_Source] = @Web_Source
+			AND [Web_Source] = @Web_Source 
+			AND [refund_id] = @Refund_id --- Added by SYB on 09/Sep/2025 -- CSD 5780 Shopify order 101621
 				)
 	BEGIN
 
 		UPDATE [dbo].[tbl_refund_detail]
 		SET    [Refund_id] = ISNULL(@Refund_id, refund_id), [ERP_OrderDetail_ID] = ISNULL(@ERP_OrderDetail_ID, ERP_OrderDetail_ID), [ERP_RefundDetail_ID] = ISNULL(@ERP_RefundDetail_ID, ERP_RefundDetail_ID), [product_id] = ISNULL(@product_id, product_id), [ERP_SKU_Code] = ISNULL(@ERP_SKU_Code, ERP_SKU_Code), [Web_Item_ID] = ISNULL(@Web_Item_ID, Web_Item_ID), [detail_type] = ISNULL(@detail_type, detail_type), [line_number] = ISNULL(@line_number, line_number), [title] = ISNULL(@title, title), [quantity] = ISNULL(@quantity, quantity), [weight] = ISNULL(@weight, weight), [unit_price_gross] = ISNULL(@unit_price_gross, unit_price_gross), [unit_price_net] = ISNULL(@unit_price_net, unit_price_net), [unit_tax_amount] = ISNULL(@unit_tax_amount, unit_tax_amount), [unit_discount_amount] = ISNULL(@unit_discount_amount, unit_discount_amount), [line_total_gross] = ISNULL(@line_total_gross, line_total_gross), [line_total_net] = ISNULL(@line_total_net, line_total_net), [line_tax_amount] = ISNULL(@line_tax_amount, line_tax_amount), [line_discount_amount] = ISNULL(@line_discount_amount, line_discount_amount), [tax_percent] = ISNULL(@tax_percent, tax_percent), [discount_percent] = ISNULL(@discount_percent, discount_percent), [date_created] = ISNULL(@date_created, date_created), [date_modified] = ISNULL(@date_modified, date_modified), [comments] = ISNULL(@comments, comments), [xml_data] = ISNULL(@xml_data, xml_data), [TC_ModifiedDate] = GETUTCDATE(), [TC_SyncStatus] = ISNULL(@TC_SyncStatus, TC_SyncStatus), [TC_ProcessStatus] = ISNULL(@TC_ProcessStatus, TC_ProcessStatus), [TC_ErrorDate] = ISNULL(@TC_ErrorDate, TC_ErrorDate), [TC_FailCount] = @fail_count, [TC_Message] = ISNULL(@TC_Message, TC_Message), [TC_SessionKey] = ISNULL(@TC_SessionKey, TC_SessionKey), [TC_Spare1] = ISNULL(@TC_Spare1, TC_Spare1), [TC_Spare2] = ISNULL(@TC_Spare2, TC_Spare2), [TC_Spare3] = ISNULL(@TC_Spare3, TC_Spare3), [TC_Spare4] = ISNULL(@TC_Spare4, TC_Spare4), [TC_Spare5] = ISNULL(@TC_Spare5, TC_Spare5), [TC_Spare6] = ISNULL(@TC_Spare6, TC_Spare6), [TC_Spare7] = ISNULL(@TC_Spare7, TC_Spare7), [TC_Spare8] = ISNULL(@TC_Spare8, TC_Spare8), [TC_Spare9] = ISNULL(@TC_Spare9, TC_Spare9), [TC_Spare10] = ISNULL(@TC_Spare10, TC_Spare10), [Amazon_SubmissionID] = @Amazon_SubmissionID
 		WHERE  [Web_OrderDetail_ID] = @Web_OrderDetail_ID
-			AND [Web_Source] = @Web_Source
+			AND [Web_Source] = @Web_Source 
+		AND [refund_id] = @Refund_id --- Added by SYB on 09/Sep/2025 -- CSD 5780 Shopify order 101621
 			
 	END
 	ELSE
